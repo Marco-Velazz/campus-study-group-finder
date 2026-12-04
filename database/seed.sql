@@ -1,0 +1,3 @@
+-- Owner: Developer 1 (Database and Infrastructure).
+-- TODO: Add intentional, reproducible development seed data after schema approval.
+-- Respect foreign keys; never use real student credentials or personal data.

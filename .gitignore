@@ -221,3 +221,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Campus Study Group Finder: local configuration and credentials
+.env.*
+!.env.example
+.venv/
+.vscode/
+.idea/
+*.code-workspace
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+*service-account*.json
+service_account*.json
+application_default_credentials.json
+.aws/
+.gcloud/
+secrets/

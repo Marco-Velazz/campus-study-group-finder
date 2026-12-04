@@ -1,0 +1,5 @@
+-- Owner: Developer 1 (Database and Infrastructure).
+-- TODO: Implement the team's approved schema for all 10 existing tables.
+-- Preserve the table/attribute names documented in docs/DATABASE.md.
+-- Define agreed keys, relationships, data types, CHECKs, and deletion policies.
+-- No SQL schema is implemented in the initial application skeleton.

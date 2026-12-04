@@ -1,0 +1,39 @@
+<header class="site-header">
+  <nav class="container navbar" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="Study Circle home">
+      <span class="brand-mark" aria-hidden="true">
+        <span>
+        </span>
+        <span>
+        </span>
+        <span>
+        </span>
+      </span>
+      <span>
+        Study Circle
+        <small>
+          Campus Study Group Finder
+        </small>
+      </span>
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('groups.find_groups') }}" {% if request.endpoint == 'groups.find_groups' %}aria-current="page"{% endif %}>
+        Find groups
+      </a>
+      <a href="{{ url_for('memberships.my_groups') }}" {% if request.endpoint == 'memberships.my_groups' %}aria-current="page"{% endif %}>
+        My groups
+      </a>
+      <a href="{{ url_for('memberships.my_courses') }}" {% if request.endpoint == 'memberships.my_courses' %}aria-current="page"{% endif %}>
+        My courses
+      </a>
+    </div>
+    <div class="nav-actions">
+      <a class="nav-login" href="{{ url_for('auth.login') }}" {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>
+        Log in
+      </a>
+      <a class="button button-small" href="{{ url_for('groups.create_group') }}">
+        Create a group
+      </a>
+    </div>
+  </nav>
+</header>

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}
+  Page not found
+{% endblock %}
+{% block content %}
+  <section class="error-page">
+    <span class="eyebrow">
+      404 · A small detour
+    </span>
+    <h1>This page isn't<br>in the study guide.</h1>
+    <p>The group or page you are looking for could not be found.</p>
+    <div class="actions">
+      <a class="button" href="{{ url_for('index') }}">
+        Return home
+      </a>
+      <a class="button button-secondary" href="{{ url_for('groups.find_groups') }}">
+        Find study groups
+      </a>
+    </div>
+  </section>
+{% endblock %}

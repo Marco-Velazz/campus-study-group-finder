@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}
+  Find your study circle
+{% endblock %}
+{% block content %}
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">University of Virginia · Built for students</p>
+      <h1>Good company.<br>Better studying.</h1>
+      <p class="hero-description">Find classmates working through the same material. Make a plan, share what you know, and take on your next challenge together.</p>
+      <div class="actions">
+        <a class="button" href="{{ url_for('groups.find_groups') }}">
+          Find study groups
+        </a>
+        <a class="button button-secondary" href="{{ url_for('groups.create_group') }}">
+          Create a study group
+        </a>
+      </div>
+      <p class="hero-footnote">Your courses. Your campus. Your study circle.</p>
+    </div>
+    <aside class="hero-board" aria-label="Study together">
+      <div class="board-heading">
+        <span class="eyebrow">
+          A little structure goes a long way
+        </span>
+      </div>
+      <h2>A place to figure<br>things out, together.</h2>
+      <div class="circle-art" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </aside>
+  </section>
+  <section class="how-section" aria-labelledby="how-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Less planning, more learning</p>
+        <h2 id="how-heading">Find your people. Bring your questions.</h2>
+      </div>
+      <p class="muted">A simple way to study together on Grounds.</p>
+    </div>
+    <div class="grid grid-three">
+      <article class="card feature-card">
+        <span class="feature-label">
+          Discover
+        </span>
+        <h3>Start with your courses</h3>
+        <p class="muted">Find classmates working through the same subjects as you.</p>
+      </article>
+      <article class="card feature-card">
+        <span class="feature-label">
+          Connect
+        </span>
+        <h3>Find a group that fits</h3>
+        <p class="muted">Look for a shared topic, a convenient meeting time, and a familiar spot on campus.</p>
+      </article>
+      <article class="card feature-card">
+        <span class="feature-label">
+          Collaborate
+        </span>
+        <h3>Make the session count</h3>
+        <p class="muted">The finished platform will bring plans, messages, resources, and RSVPs into one place.</p>
+      </article>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,3 @@
+-- Owner: Developer 1 (Database and Infrastructure).
+-- TODO: Implement the team's required stored procedures with explicit parameters.
+-- Document transaction ownership and result shapes before feature integration.

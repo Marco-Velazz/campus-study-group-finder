@@ -1,0 +1,4 @@
+-- Owner: Developer 1 (Database and Infrastructure).
+-- TODO: Document and implement least-privilege grants for application accounts.
+-- Separate administrative deployment privileges from normal application access.
+-- Never include actual passwords, secret keys, or service account credentials.
