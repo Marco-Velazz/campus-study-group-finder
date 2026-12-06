@@ -1,4 +1,4 @@
-"""Developer 1: explicit, on-demand MySQL connections (no ORM)."""
+"""Database infrastructure: explicit, on-demand MySQL connections (no ORM)."""
 
 import os
 
@@ -33,4 +33,5 @@ def get_connection():
         database=os.environ["DB_NAME"],
         connection_timeout=5,
         autocommit=False,
+        time_zone="+00:00",
     )

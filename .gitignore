@@ -240,3 +240,6 @@ application_default_credentials.json
 .aws/
 .gcloud/
 secrets/
+
+# Local MySQL runtime, database files, logs, and administrator credentials
+.local/

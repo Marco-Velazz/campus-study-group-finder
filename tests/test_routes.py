@@ -140,7 +140,7 @@ class ConnectionHelperTests(unittest.TestCase):
         configuration = {"DB_HOST": "example.invalid", "DB_PORT": "3307", "DB_USER": "test-user", "DB_PASSWORD": "mock-only", "DB_NAME": "study_group_finder"}
         with patch.dict(os.environ, configuration, clear=True), patch("mysql.connector.connect") as connect:
             self.assertIs(get_connection(), connect.return_value)
-            connect.assert_called_once_with(host="example.invalid", port=3307, user="test-user", password="mock-only", database="study_group_finder", connection_timeout=5, autocommit=False)
+            connect.assert_called_once_with(host="example.invalid", port=3307, user="test-user", password="mock-only", database="study_group_finder", connection_timeout=5, autocommit=False, time_zone="+00:00")
 
     def test_invalid_ports_never_connect(self):
         configuration = {"DB_HOST": "example.invalid", "DB_USER": "test-user", "DB_PASSWORD": "mock-only", "DB_NAME": "study_group_finder"}
