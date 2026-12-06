@@ -1,12 +1,5 @@
--- Owner: Person 4 (Database and Infrastructure).
--- Development data only. Student identities, activity and bookings are fictional.
--- Load with: python -m database.load_seed
--- The loader requires empty tables, sets @seed_date, and commits all rows together.
--- Default reference date: 2026-12-05. Change it with --date YYYY-MM-DD.
--- No shared login password: these hashes come from discarded random passwords.
--- Course numbers/names: UVA Hoos' List catalog, retrieved 2026-12-05.
--- Catalog includes historical courses; this is not a Fall 2026 offering list.
--- Full provenance, counts and scenarios: database/README.md.
+-- Development data; load with python -m database.load_seed.
+-- Dataset sources and details: docs/DATABASE.md.
 
 INSERT INTO Users (user_id, name, email, password, year, major) VALUES
     (1, 'Avery Bennett', 'student001@example.invalid', 'scrypt:32768:8:1$yxGYN0VqV94QkRzq$67a06f59c3e10f62913c409afae4dafa5a6d363de29cafa77bfa0c05dfad4599fc5ce6cea3de25a9b12f7838f992285cd2b454ee80e39edc6c0e36a1669b441f', 'fourth_year', 'Computer Science'),

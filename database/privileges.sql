@@ -1,8 +1,4 @@
--- Owner: Person 4 (Database and Infrastructure).
--- Run as the administrator AFTER creating study_group_app@localhost with a
--- privately generated password. No credentials belong in this file.
--- Local development only: the MySQL server listens on 127.0.0.1.
--- Application access is limited to row operations in this project's database.
+-- Apply after creating the application account and installing procedures.sql.
 
 GRANT SELECT, INSERT, UPDATE, DELETE
     ON study_group_finder.* TO 'study_group_app'@'localhost';

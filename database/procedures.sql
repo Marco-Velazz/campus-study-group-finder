@@ -1,6 +1,5 @@
--- Person 4: install once after schema.sql. No DROP or automatic startup install.
--- Caller owns transaction: autocommit OFF, commit success, rollback ANY error.
--- actor_id must come from trusted authentication. Prefer membership.py adapter.
+-- Caller owns the transaction; use database.membership.approve_join_request.
+
 DELIMITER $$
 CREATE PROCEDURE approve_join_request(IN p_actor_id INT UNSIGNED, IN p_group_id INT UNSIGNED, IN p_request_id INT UNSIGNED)
 SQL SECURITY INVOKER

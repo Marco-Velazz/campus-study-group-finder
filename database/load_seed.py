@@ -1,8 +1,4 @@
-"""Load seed.sql into empty development tables in a single transaction.
-
-Run from the repository root: python -m database.load_seed
-No schema changes or automatic app startup hooks.
-"""
+"""Load seed.sql into empty development tables in one transaction."""
 
 import argparse
 from datetime import date

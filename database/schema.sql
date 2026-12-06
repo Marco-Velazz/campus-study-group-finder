@@ -1,9 +1,4 @@
--- Owner: Person 4 (Database and Infrastructure).
--- Target: MySQL 8.4, InnoDB. Run against a NEW, EMPTY database selected by
--- the client. This script does not create/drop databases or insert sample data.
--- Existing tables cause an error; this is not a migration or reset script.
--- MySQL DDL commits implicitly: inspect any partial setup before rerunning.
--- See docs/DATABASE.md for the approved rules and remaining transaction work.
+-- MySQL 8.4 schema; apply to an empty database.
 
 SET NAMES utf8mb4 COLLATE utf8mb4_0900_ai_ci;
 SET SESSION time_zone = '+00:00';

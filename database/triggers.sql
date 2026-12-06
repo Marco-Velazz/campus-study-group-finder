@@ -1,4 +1,1 @@
--- Owner: Developer 1 (Database and Infrastructure).
--- TODO: Implement the triggers required by the approved database design.
--- Coordinate membership/capacity and other invariants with feature owners.
--- Document behavior, failure cases, and installation order in database/README.md.
+-- No triggers implemented.
