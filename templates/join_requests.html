@@ -1,0 +1,29 @@
+{% extends 'base.html' %} {% block title %}Join requests{% endblock %} {% block
+page_css %}<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/memberships.css') }}"
+/>{% endblock %} {% block content %}
+<div class="page-heading">
+  <div>
+    <h1>Join requests</h1>
+    <p>Review pending requests for groups you created.</p>
+  </div>
+  <a
+    class="button button-secondary"
+    href="{{ url_for('memberships.my_groups') }}"
+    >My groups</a
+  >
+</div>
+<div class="grid grid-three">
+  {% for item in pending %}
+  <article class="card">
+    <p class="eyebrow">{{ item.group_name }}</p>
+    <h2>{{ item.name }}</h2>
+    <p>Requested {{ item.requested_at }} UTC</p>
+    {% include 'components/review_request.html' %}
+  </article>
+  {% else %}
+  <p>No pending requests for your groups.</p>
+  {% endfor %}
+</div>
+{% endblock %}

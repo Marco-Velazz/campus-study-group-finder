@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}My courses{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/memberships.css') }}">{% endblock %}
+{% block content %}
+<h1>My courses</h1>
+{% for enrolled, heading in [(1,'Enrolled courses'),(0,'Available courses')] %}
+<section class="membership-section">
+<h2>{{ heading }}</h2>
+<div class="grid grid-three">
+{% for course in courses if course.enrolled == enrolled %}
+<article class="card">
+<p class="eyebrow">{{ course.department }} {{ course.course_number }}</p>
+<h3>{{ course.course_name }}</h3>
+<form method="post" action="{{ url_for('memberships.remove_course' if enrolled else 'memberships.add_course', course_id=course.course_id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="button {% if enrolled %}button-secondary{% endif %}">{{ 'Remove course' if enrolled else 'Add course' }}</button>
+</form>
+</article>
+{% else %}<p class="muted">No courses in this list.</p>{% endfor %}
+</div></section>
+{% endfor %}
+{% endblock %}
