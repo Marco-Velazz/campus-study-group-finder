@@ -8,7 +8,8 @@ from urllib.parse import urlsplit
 
 from flask import flash, render_template
 
-from app import create_app
+with patch("dotenv.load_dotenv"):
+    from app import create_app
 from db import get_connection
 
 
@@ -40,7 +41,6 @@ class PageParser(HTMLParser):
 class RouteTests(unittest.TestCase):
     pages = (
         "/", "/login", "/register", "/groups", "/groups/create",
-        "/my-groups", "/my-courses",
         "/groups/1", "/groups/1/edit",
     )
 
@@ -89,14 +89,14 @@ class RouteTests(unittest.TestCase):
                     if target_path == "/missing":
                         target_page = page
                     else:
-                        response = self.client.get(target_path)
+                        response = self.client.get(target_path, follow_redirects=True)
                         self.assertEqual(response.status_code, 200)
                         target_page = PageParser(response.get_data(as_text=True))
                     if target.fragment:
                         self.assertIn(target.fragment, target_page.ids)
 
     def test_feature_routes_show_development_notice_without_forms(self):
-        for path in (*self.pages[1:], "/groups/999", "/groups/999/edit"):
+        for path in ("/groups", "/groups/create", "/groups/1", "/groups/1/edit", "/groups/999", "/groups/999/edit"):
             with self.subTest(path=path):
                 response = self.client.get(path)
                 self.assertEqual(response.status_code, 200)
@@ -106,8 +106,8 @@ class RouteTests(unittest.TestCase):
                 self.assertEqual(page.forms, [])
                 self.assertEqual(len(page.ids), len(set(page.ids)))
 
-    def test_write_requests_are_not_implemented(self):
-        for path in self.pages:
+    def test_placeholder_write_requests_are_not_implemented(self):
+        for path in ("/", "/groups", "/groups/create", "/groups/1", "/groups/1/edit"):
             with self.subTest(path=path):
                 self.assertEqual(self.client.post(path, data={"name": "Smoke test"}).status_code, 405)
         self.connect.assert_not_called()

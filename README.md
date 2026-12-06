@@ -3,16 +3,19 @@
 A web application for University of Virginia students to find classmates, organize
 study groups, and coordinate study sessions. Created for CS 4750: Database Systems.
 
-Built with Python, Flask, Jinja2, HTML, CSS, and JavaScript, with MySQL planned for
+Built with Python, Flask, Jinja2, HTML, CSS, and JavaScript, with MySQL for
 data storage.
 
 ## Status
 
-The landing page and navigation are available. All other pages are under development.
+Authentication, course enrollment, and membership pages are available. Group creation
+and collaboration pages are under development.
 
 ## Run locally
 
-Requires Python 3.10 or newer. A database is not required for the current version.
+Requires Python 3.10 or newer. Authentication and membership features require MySQL
+and a private `.env` with `SECRET_KEY` and database settings. See
+[database setup](database/README.md).
 
 **Windows (PowerShell)**
 
@@ -31,4 +34,4 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open http://127.0.0.1:5000.
+Open http://127.0.0.1:5002.

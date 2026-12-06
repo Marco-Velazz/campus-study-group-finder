@@ -1,4 +1,7 @@
 """Developer 3: enrollment, membership, and join-request actions."""
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 from flask import Blueprint, abort, flash, redirect, render_template, session, url_for
 from mysql.connector import Error
 from db import get_connection
@@ -124,7 +127,8 @@ def leave_group(group_id):
             return back("memberships.my_groups", "You are not a member.", "error")
         cursor.execute("""DELETE A FROM SessionAttendance A JOIN StudySessions S
                        ON S.session_id=A.session_id WHERE A.user_id=%s AND S.group_id=%s
-                       AND TIMESTAMP(S.meeting_date,S.start_time)>UTC_TIMESTAMP()""", (uid, group_id))
+                       AND TIMESTAMP(S.meeting_date,S.start_time)>%s""",
+                       (uid, group_id, datetime.now(ZoneInfo("America/New_York")).replace(tzinfo=None)))
     return back("memberships.my_groups", "You left the group.")
 
 
