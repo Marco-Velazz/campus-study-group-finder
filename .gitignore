@@ -243,3 +243,6 @@ secrets/
 
 # Local MySQL runtime, database files, logs, and administrator credentials
 .local/
+
+# macOS metadata
+.DS_Store

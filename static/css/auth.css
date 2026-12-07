@@ -1,1 +1,12 @@
 /* Developer 3: authentication. Add feature styles here when implementing these pages. */
+.auth-card {
+  max-width: 36rem;
+  margin: 2rem auto;
+}
+.auth-card form + p {
+  margin-top: 1.5rem;
+}
+.auth-card button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

@@ -1,0 +1,18 @@
+{# Developer 2 can reuse this component with group_id, pending, member_count,
+maximum_size. #} {% if not session.user_id %}
+<a href="{{ url_for('auth.login') }}">Log in to join</a>
+{% elif group.is_member or group.creator_id == session.user_id %}
+<span class="badge">Already a member</span>
+{% elif group.pending %}
+<span class="badge">Pending request</span>
+{% elif group.member_count >= group.maximum_size %}
+<span class="badge badge-neutral">Group full</span>
+{% else %}
+<form
+  method="post"
+  action="{{ url_for('memberships.request_join', group_id=group.group_id) }}"
+>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+  <button class="button">Request to join</button>
+</form>
+{% endif %}

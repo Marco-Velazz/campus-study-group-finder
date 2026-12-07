@@ -1,1 +1,10 @@
 /* Developer 3: memberships and courses. Add feature styles here when implementing these pages. */
+.membership-section {
+  margin: 2rem 0;
+}
+.membership-section .card h3 {
+  overflow-wrap: anywhere;
+}
+.membership-section .card form {
+  margin-top: 1rem;
+}

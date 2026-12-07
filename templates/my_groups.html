@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}My groups{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/memberships.css') }}">{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h1>My groups</h1><p>Welcome, {{ session.name }}.</p></div><a class="button" href="{{ url_for('memberships.join_requests') }}">Review join requests</a></div>
+<section class="membership-section"><h2>Your study groups</h2>
+<div class="grid grid-three">
+{% for group in groups %}
+<article class="card">
+<p class="eyebrow">{{ group.department }} {{ group.course_number }}</p>
+<h3><a href="{{ url_for('collaboration.group_details', group_id=group.group_id) }}">{{ group.group_name }}</a></h3>
+<p>{{ group.topic or '' }}</p><p>{{ group.member_count }}/{{ group.maximum_size }} members</p>
+{% if group.creator_id == session.user_id %}
+<span class="badge">Creator</span>
+<a href="{{ url_for('groups.edit_group', group_id=group.group_id) }}">Edit group</a>
+{% else %}
+<form method="post" action="{{ url_for('memberships.leave_group', group_id=group.group_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-secondary">Leave group</button></form>
+{% endif %}
+</article>
+{% else %}<p>You have not joined any groups.</p>{% endfor %}
+</div></section>
+<section class="membership-section"><h2>Request to join</h2><p><a href="{{ url_for('groups.find_groups') }}">Find study groups</a></p>
+<div class="grid grid-three">
+{% for group in available %}
+<article class="card"><h3>{{ group.group_name }}</h3><p>{{ group.member_count }}/{{ group.maximum_size }} members</p>
+{% include 'components/request_join.html' %}
+</article>
+{% else %}<p>No other groups found.</p>{% endfor %}
+</div></section>
+<section class="membership-section"><h2>Your request history</h2>
+<div class="card table-scroll"><table><thead><tr><th>Group</th><th>Status</th><th>Requested (UTC)</th></tr></thead><tbody>
+{% for item in history %}<tr><td>{{ item.group_name }}</td><td>{{ item.status|title }}</td><td>{{ item.requested_at }}</td></tr>
+{% else %}<tr><td colspan="3">No requests yet.</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

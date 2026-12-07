@@ -28,9 +28,16 @@
       </a>
     </div>
     <div class="nav-actions">
+      {% if session.get('user_id') %}
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="button button-small button-secondary" type="submit">Log out</button>
+      </form>
+      {% else %}
       <a class="nav-login" href="{{ url_for('auth.login') }}" {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>
         Log in
       </a>
+      {% endif %}
       <a class="button button-small" href="{{ url_for('groups.create_group') }}">
         Create a group
       </a>

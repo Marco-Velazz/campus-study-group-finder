@@ -1,0 +1,15 @@
+<div class="actions">
+  {% for action in ['approve','reject'] %}
+  <form
+    method="post"
+    action="{{ url_for('memberships.' ~ action ~ '_request', group_id=item.group_id, request_id=item.request_id) }}"
+  >
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <button
+      class="button {% if action == 'reject' %}button-secondary{% endif %}"
+    >
+      {{ action|title }}
+    </button>
+  </form>
+  {% endfor %}
+</div>
