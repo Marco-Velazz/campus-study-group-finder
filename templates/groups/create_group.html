@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Create a group{% endblock %}
+
+{% block page_css %}
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/groups.css') }}">
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Core study groups</p>
+      <h1>Create a group</h1>
+    </div>
+  </div>
+
+  <form class="card form-stack"
+        method="post"
+        action="{{ url_for('groups.create_group') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="course_id">Course</label>
+        <select id="course_id" name="course_id" required>
+          <option value="">Select a course</option>
+          {% for course in courses %}
+            <option value="{{ course.course_id }}"
+                    {% if form.course_id == course.course_id|string %}selected{% endif %}>
+              {{ course.department }} {{ course.course_number }} — {{ course.course_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="group_name">Group name</label>
+        <input id="group_name"
+               name="group_name"
+               type="text"
+               maxlength="150"
+               value="{{ form.group_name or '' }}"
+               required>
+      </div>
+
+      <div class="field">
+        <label for="topic">Topic</label>
+        <input id="topic"
+               name="topic"
+               type="text"
+               maxlength="150"
+               value="{{ form.topic or '' }}">
+      </div>
+
+      <div class="field">
+        <label for="maximum_size">Maximum size</label>
+        <input id="maximum_size"
+               name="maximum_size"
+               type="number"
+               min="1"
+               value="{{ form.maximum_size or '1' }}"
+               required>
+        <p class="help-text">You count as the first member.</p>
+      </div>
+
+      <div class="field field-full">
+        <label for="description">Description</label>
+        <textarea id="description"
+                  name="description"
+                  rows="5"
+                  maxlength="10000">{{ form.description or '' }}</textarea>
+      </div>
+    </div>
+
+    <fieldset class="form-section">
+      <legend>Initial study session</legend>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="meeting_date">Meeting date</label>
+          <input id="meeting_date"
+                 name="meeting_date"
+                 type="date"
+                 value="{{ form.meeting_date or '' }}"
+                 required>
+        </div>
+
+        <div class="field">
+          <label for="location">Location</label>
+          <input id="location"
+                 name="location"
+                 type="text"
+                 maxlength="200"
+                 value="{{ form.location or '' }}">
+        </div>
+
+        <div class="field">
+          <label for="start_time">Start time</label>
+          <input id="start_time"
+                 name="start_time"
+                 type="time"
+                 value="{{ form.start_time or '' }}"
+                 required>
+        </div>
+
+        <div class="field">
+          <label for="end_time">End time</label>
+          <input id="end_time"
+                 name="end_time"
+                 type="time"
+                 value="{{ form.end_time or '' }}"
+                 required>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="form-actions">
+      <button class="button" type="submit">Create group</button>
+      <a class="button button-secondary"
+         href="{{ url_for('groups.find_groups') }}">
+        Cancel
+      </a>
+    </div>
+  </form>
+</section>
+{% endblock %}

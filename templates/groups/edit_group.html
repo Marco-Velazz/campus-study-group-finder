@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Edit {{ group.group_name }}{% endblock %}
+
+{% block page_css %}
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/groups.css') }}">
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Core study groups</p>
+      <h1>Edit group</h1>
+    </div>
+  </div>
+
+  <form class="card form-stack"
+        method="post"
+        action="{{ url_for('groups.edit_group', group_id=group.group_id) }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="course_id">Course</label>
+        <select id="course_id" name="course_id" required>
+          {% for course in courses %}
+            <option value="{{ course.course_id }}"
+                    {% if course.course_id == group.course_id %}selected{% endif %}>
+              {{ course.department }} {{ course.course_number }} — {{ course.course_name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="group_name">Group name</label>
+        <input id="group_name"
+               name="group_name"
+               type="text"
+               maxlength="150"
+               value="{{ group.group_name }}"
+               required>
+      </div>
+
+      <div class="field">
+        <label for="topic">Topic</label>
+        <input id="topic"
+               name="topic"
+               type="text"
+               maxlength="150"
+               value="{{ group.topic or '' }}">
+      </div>
+
+      <div class="field">
+        <label for="maximum_size">Maximum size</label>
+        <input id="maximum_size"
+               name="maximum_size"
+               type="number"
+               min="{{ group.member_count }}"
+               value="{{ group.maximum_size }}"
+               required>
+        <p class="help-text">
+          Current members: {{ group.member_count }}
+        </p>
+      </div>
+
+      <div class="field field-full">
+        <label for="description">Description</label>
+        <textarea id="description"
+                  name="description"
+                  rows="5"
+                  maxlength="10000">{{ group.description or '' }}</textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="button" type="submit">Save changes</button>
+      <a class="button button-secondary"
+         href="{{ url_for('collaboration.group_details',
+                         group_id=group.group_id) }}">
+        Cancel
+      </a>
+    </div>
+  </form>
+
+  <form class="card"
+        method="post"
+        action="{{ url_for('groups.delete_group', group_id=group.group_id) }}"
+        style="margin-top: 1.5rem;"
+        onsubmit="return confirm('Delete this study group? This cannot be undone.');">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+
+    <h2>Delete group</h2>
+    <p class="muted">
+      This permanently deletes the group and its related records.
+    </p>
+    <button class="button button-danger" type="submit">
+      Delete group
+    </button>
+  </form>
+</section>
+{% endblock %}

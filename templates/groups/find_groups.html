@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Find study groups{% endblock %}
+
+{% block page_css %}
+  <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/groups.css') }}">
+{% endblock %}
+
+{% block content %}
+<section>
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">Core study groups</p>
+      <h1>Find study groups</h1>
+    </div>
+
+    <a class="button" href="{{ url_for('groups.create_group') }}">
+      Create a group
+    </a>
+  </div>
+
+  <form class="card form-grid" method="get"
+        action="{{ url_for('groups.find_groups') }}">
+    <div class="field">
+      <label for="course_id">Course</label>
+      <select id="course_id" name="course_id">
+        <option value="">All courses</option>
+        {% for course in courses %}
+          <option value="{{ course.course_id }}"
+                  {% if course.course_id == selected_course_id %}selected{% endif %}>
+            {{ course.department }} {{ course.course_number }} — {{ course.course_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="department">Department</label>
+      <select id="department" name="department">
+        <option value="">All departments</option>
+        {% for department in departments %}
+          <option value="{{ department }}"
+                  {% if department == selected_department %}selected{% endif %}>
+            {{ department }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="topic">Topic</label>
+      <input id="topic"
+             name="topic"
+             type="text"
+             maxlength="150"
+             value="{{ selected_topic }}"
+             placeholder="Search topics">
+    </div>
+
+    <div class="field">
+      <label for="availability">Availability</label>
+      <select id="availability" name="availability">
+        <option value="all"
+                {% if selected_availability == "all" %}selected{% endif %}>
+          All groups
+        </option>
+        <option value="open"
+                {% if selected_availability == "open" %}selected{% endif %}>
+          Open groups
+        </option>
+        <option value="full"
+                {% if selected_availability == "full" %}selected{% endif %}>
+          Full groups
+        </option>
+      </select>
+    </div>
+
+    <div class="form-actions field-full">
+      <button class="button" type="submit">Apply filters</button>
+      <a class="button button-secondary"
+         href="{{ url_for('groups.find_groups') }}">
+        Clear
+      </a>
+    </div>
+  </form>
+
+  {% if groups %}
+    <div class="grid grid-three" style="margin-top: 1.5rem;">
+      {% for group in groups %}
+        <article class="card">
+          <p class="eyebrow">
+            {{ group.department }} {{ group.course_number }}
+          </p>
+
+          <h2>{{ group.group_name }}</h2>
+
+          {% if group.topic %}
+            <p class="topic">{{ group.topic }}</p>
+          {% endif %}
+
+          {% if group.description %}
+            <p>{{ group.description }}</p>
+          {% endif %}
+
+          <p class="meta">
+            Created by {{ group.creator_name }} ·
+            {{ group.member_count }}/{{ group.maximum_size }} members
+          </p>
+
+          {% if group.member_count >= group.maximum_size %}
+            <span class="badge badge-neutral">Full</span>
+          {% else %}
+            <span class="badge">Open</span>
+          {% endif %}
+
+          <div class="card-actions" style="margin-top: 1rem;">
+            <a class="button button-secondary"
+               href="{{ url_for('collaboration.group_details',
+                               group_id=group.group_id) }}">
+              View group
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card empty-state" style="margin-top: 1.5rem;">
+      <h2>No groups found</h2>
+      <p>Try clearing a filter or create the first group for this course.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
