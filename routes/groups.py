@@ -1,8 +1,6 @@
 """Developer 2: group discovery and management page skeletons."""
 
 from datetime import datetime
-import hmac
-import secrets
 
 import mysql.connector
 
@@ -17,22 +15,9 @@ from flask import (
     url_for,
 )
 from db import get_connection
+from routes.auth import csrf_token, require_csrf
 
 groups_bp = Blueprint("groups", __name__)
-
-def csrf_token():
-    """Create and return a CSRF token stored in the user's session."""
-    token = session.get("_csrf_token")
-    if not token:
-        token = secrets.token_hex(32)
-        session["_csrf_token"] = token
-    return token
-
-def require_valid_csrf():
-    submitted = request.form.get("_csrf_token", "")
-    stored = session.get("_csrf_token", "")
-    if not submitted or not stored or not hmac.compare_digest(submitted, stored):
-        abort(400)
 
 def authenticated_user_id():
     return session.get("user_id")
@@ -125,14 +110,19 @@ def find_groups():
                 c.course_name,
                 u.user_id AS creator_id,
                 u.name AS creator_name,
-                COUNT(DISTINCT p.user_id) AS member_count
+                COUNT(DISTINCT p.user_id) AS member_count,
+                EXISTS(SELECT 1 FROM Participates mine
+                       WHERE mine.group_id = sg.group_id AND mine.user_id = %s) AS is_member,
+                EXISTS(SELECT 1 FROM JoinRequests pending
+                       WHERE pending.group_id = sg.group_id AND pending.user_id = %s
+                       AND pending.status = 'pending') AS pending
             FROM StudyGroups sg
             JOIN Courses c ON c.course_id = sg.course_id
             JOIN Users u ON u.user_id = sg.creator_id
             LEFT JOIN Participates p ON p.group_id = sg.group_id
             WHERE 1 = 1
         """
-        parameters = []
+        parameters = [authenticated_user_id(), authenticated_user_id()]
 
         if course_id:
             sql += " AND c.course_id = %s"
@@ -217,7 +207,7 @@ def create_group():
             form={},
         )
 
-    require_valid_csrf()
+    require_csrf()
 
     course_id = positive_integer(request.form.get("course_id"))
     maximum_size = positive_integer(request.form.get("maximum_size"))
@@ -369,7 +359,7 @@ def create_group():
 
         connection.commit()
         flash("Study group created.", "success")
-        return redirect(url_for("collaboration.group_details", group_id=group_id))
+        return redirect(url_for("memberships.my_groups"))
 
     except mysql.connector.IntegrityError:
         if connection is not None:
@@ -401,6 +391,9 @@ def edit_group(group_id):
     user_id = require_login()
     if user_id is None:
         return redirect(url_for("auth.login"))
+
+    if request.method == "POST":
+        require_csrf()
 
     connection = None
     cursor = None
@@ -445,7 +438,6 @@ def edit_group(group_id):
                 groups_csrf_token=csrf_token(),
             )
 
-        require_valid_csrf()
         connection.start_transaction()
 
         cursor.execute(
@@ -539,7 +531,7 @@ def edit_group(group_id):
 
         connection.commit()
         flash("Study group updated.", "success")
-        return redirect(url_for("collaboration.group_details", group_id=group_id))
+        return redirect(url_for("memberships.my_groups"))
 
     except mysql.connector.IntegrityError:
         if connection is not None:
@@ -569,7 +561,7 @@ def delete_group(group_id):
     if user_id is None:
         return redirect(url_for("auth.login"))
 
-    require_valid_csrf()
+    require_csrf()
 
     connection = None
     cursor = None

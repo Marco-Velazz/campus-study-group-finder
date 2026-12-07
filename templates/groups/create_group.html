@@ -19,7 +19,7 @@
   <form class="card form-stack"
         method="post"
         action="{{ url_for('groups.create_group') }}">
-    <input type="hidden" name="_csrf_token" value="{{ groups_csrf_token }}">
+    <input type="hidden" name="csrf_token" value="{{ groups_csrf_token }}">
 
     <div class="form-grid">
       <div class="field">

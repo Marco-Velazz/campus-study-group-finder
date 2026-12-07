@@ -115,6 +115,7 @@
           {% endif %}
 
           <div class="card-actions" style="margin-top: 1rem;">
+            {% include "components/request_join.html" %}
             <a class="button button-secondary"
                href="{{ url_for('collaboration.group_details',
                                group_id=group.group_id) }}">

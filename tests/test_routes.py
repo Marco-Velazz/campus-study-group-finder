@@ -171,13 +171,13 @@ class RouteTests(unittest.TestCase):
         self.assertIn("AND c.department = %s", sql)
         self.assertIn("AND sg.topic LIKE %s", sql)
         self.assertIn("HAVING COUNT(DISTINCT p.user_id) < sg.maximum_size", sql)
-        self.assertEqual(parameters, ("CS", "%database%"))
+        self.assertEqual(parameters, (None, None, "CS", "%database%"))
 
     def test_create_group_requires_csrf_and_commits_related_rows(self):
         self.set_logged_in_user()
         form_response = self.client.get("/groups/create")
         token_match = re.search(
-            rb'name="_csrf_token" value="([^"]+)"',
+            rb'name="csrf_token" value="([^"]+)"',
             form_response.data,
         )
         self.assertIsNotNone(token_match)
@@ -191,7 +191,7 @@ class RouteTests(unittest.TestCase):
         response = self.client.post(
             "/groups/create",
             data={
-                "_csrf_token": token_match.group(1).decode(),
+                "csrf_token": token_match.group(1).decode(),
                 "course_id": "42",
                 "group_name": "Route Test Group",
                 "maximum_size": "5",
@@ -202,7 +202,7 @@ class RouteTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.headers["Location"], "/groups/91")
+        self.assertEqual(response.headers["Location"], "/my-groups")
         connection = self.group_connections[-1]
         connection.commit.assert_called_once()
         executed_sql = [
@@ -213,6 +213,17 @@ class RouteTests(unittest.TestCase):
         self.assertTrue(any("INSERT INTO Participates" in sql for sql in executed_sql))
         self.assertTrue(any("INSERT INTO StudySessions" in sql for sql in executed_sql))
         self.real_connect.assert_not_called()
+
+    def test_group_actions_reject_invalid_csrf_before_database_access(self):
+        self.set_logged_in_user()
+        with self.client.session_transaction() as state:
+            state['_csrf'] = 'valid-test-token'
+        for path in ('/groups/create', '/groups/1/edit', '/groups/1/delete'):
+            for token in ('', 'wrong', '\u00e9'):
+                with self.subTest(path=path, token=token):
+                    response = self.client.post(path, data={'csrf_token': token})
+                    self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.group_connections, [])
 
     def test_group_management_redirects_anonymous_users(self):
         for path in ("/groups/create", "/groups/1/edit"):

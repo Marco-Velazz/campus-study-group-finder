@@ -19,7 +19,7 @@
   <form class="card form-stack"
         method="post"
         action="{{ url_for('groups.edit_group', group_id=group.group_id) }}">
-    <input type="hidden" name="_csrf_token" value="{{ groups_csrf_token }}">
+    <input type="hidden" name="csrf_token" value="{{ groups_csrf_token }}">
 
     <div class="form-grid">
       <div class="field">
@@ -78,8 +78,7 @@
     <div class="form-actions">
       <button class="button" type="submit">Save changes</button>
       <a class="button button-secondary"
-         href="{{ url_for('collaboration.group_details',
-                         group_id=group.group_id) }}">
+         href="{{ url_for('memberships.my_groups') }}">
         Cancel
       </a>
     </div>
@@ -90,7 +89,7 @@
         action="{{ url_for('groups.delete_group', group_id=group.group_id) }}"
         style="margin-top: 1.5rem;"
         onsubmit="return confirm('Delete this study group? This cannot be undone.');">
-    <input type="hidden" name="_csrf_token" value="{{ groups_csrf_token }}">
+    <input type="hidden" name="csrf_token" value="{{ groups_csrf_token }}">
 
     <h2>Delete group</h2>
     <p class="muted">
