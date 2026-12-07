@@ -182,7 +182,6 @@ def find_groups():
         selected_department=department,
         selected_topic=topic,
         selected_availability=availability,
-        csrf_token=csrf_token,
     )
 
 
@@ -214,7 +213,7 @@ def create_group():
         return render_template(
             "groups/create_group.html",
             courses=courses,
-            csrf_token=csrf_token(),
+            groups_csrf_token=csrf_token(),
             form={},
         )
 
@@ -306,7 +305,7 @@ def create_group():
             render_template(
                 "groups/create_group.html",
                 courses=courses,
-                csrf_token=csrf_token(),
+                groups_csrf_token=csrf_token(),
                 form=form,
             ),
             400,
@@ -326,7 +325,7 @@ def create_group():
                 render_template(
                     "groups/create_group.html",
                     courses=load_courses(connection),
-                    csrf_token=csrf_token(),
+                    groups_csrf_token=csrf_token(),
                     form=form,
                 ),
                 400,
@@ -443,7 +442,7 @@ def edit_group(group_id):
                 "groups/edit_group.html",
                 group=group,
                 courses=courses,
-                csrf_token=csrf_token(),
+                groups_csrf_token=csrf_token(),
             )
 
         require_valid_csrf()
