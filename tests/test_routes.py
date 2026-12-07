@@ -41,7 +41,7 @@ class PageParser(HTMLParser):
 
 class RouteTests(unittest.TestCase):
     pages = (
-        "/", "/login", "/register", "/groups", "/groups/1",
+        "/", "/login", "/register", "/groups",
     )
 
     def setUp(self):
@@ -255,16 +255,8 @@ class RouteTests(unittest.TestCase):
                     if target.fragment:
                         self.assertIn(target.fragment, target_page.ids)
 
-    def test_group_details_remains_under_development(self):
-        for path in ("/groups/1", "/groups/999"):
-            with self.subTest(path=path):
-                response = self.client.get(path)
-                self.assertEqual(response.status_code, 200)
-                self.assertIn(b"<h1>Under development</h1>", response.data)
-                self.assertIn(b"Return home", response.data)
-                page = PageParser(response.get_data(as_text=True))
-                self.assertEqual(page.forms, [])
-                self.assertEqual(len(page.ids), len(set(page.ids)))
+    def test_group_details_requires_login(self):
+        self.assertEqual(self.client.get('/groups/1').status_code, 302)
 
     def test_placeholder_write_requests_are_not_implemented(self):
         for path in ("/", "/groups", "/groups/1"):

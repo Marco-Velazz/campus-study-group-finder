@@ -29,7 +29,7 @@
         {% for course in courses %}
           <option value="{{ course.course_id }}"
                   {% if course.course_id == selected_course_id %}selected{% endif %}>
-            {{ course.department }} {{ course.course_number }} — {{ course.course_name }}
+            {{ course.department }} {{ course.course_number }} &mdash; {{ course.course_name }}
           </option>
         {% endfor %}
       </select>
@@ -76,6 +76,11 @@
       </select>
     </div>
 
+    <div class="field"><label for="day">Meeting day</label><select id="day" name="day"><option value="">Any day</option>{% for label in ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'] %}<option value="{{ loop.index0 }}" {% if selected_day == loop.index0|string %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="time_from">Starts at or after</label><input id="time_from" type="time" name="time_from" value="{{ selected_time_from }}"></div>
+    <div class="field"><label for="time_to">Starts at or before</label><input id="time_to" type="time" name="time_to" value="{{ selected_time_to }}"></div>
+    <div class="field"><label for="location">Meeting location</label><input id="location" name="location" maxlength="200" value="{{ selected_location }}"></div>
+    <p>Times are Eastern. Filters match the same session; results show the earliest matching session, including past dates.</p>
     <div class="form-actions field-full">
       <button class="button" type="submit">Apply filters</button>
       <a class="button button-secondary"
@@ -103,8 +108,9 @@
             <p>{{ group.description }}</p>
           {% endif %}
 
+          {% if group.meeting_date %}<p>{{ group.meeting_date }} · {{ group.start_time }}–{{ group.end_time }} · {{ group.location or 'Location to be decided' }}</p>{% else %}<p>No sessions scheduled.</p>{% endif %}
           <p class="meta">
-            Created by {{ group.creator_name }} ·
+            Created by {{ group.creator_name }} &middot;
             {{ group.member_count }}/{{ group.maximum_size }} members
           </p>
 

@@ -273,3 +273,22 @@ transactions, stale snapshots, and two concurrent requests for one remaining spo
 Tests use disposable databases and do not approve development seed requests.
 
 Locking follows the [MySQL locking-read documentation](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html).
+
+## Collaboration and scheduling
+
+Group details, messages, resources, and attendance are member-only. Group creators
+can add, edit, and delete sessions; deleting a session cascades its attendance.
+Members can send messages, share HTTP/HTTPS links, and set or clear their own RSVP.
+Writes require CSRF and lock the group before checking membership or modifying
+sessions, coordinating with membership changes. Editing a session retains RSVPs.
+
+Discovery filters weekday (Monday=0), start-time range (inclusive), and location
+substring against the same session. Results show the earliest matching session,
+including historical sessions. Without schedule filters, groups without sessions
+remain visible. My groups and group details show upcoming sessions using Eastern
+time, including daylight-saving changes. Audit timestamps remain UTC.
+
+These workflows are implemented in routes/collaboration.py, routes/groups.py, and
+routes/memberships.py. Earlier pending-work notes describe the original plan;
+group creation, approval/rejection, capacity edits, leaving, and collaboration
+access controls are now implemented. Shared deployment and backups remain pending.

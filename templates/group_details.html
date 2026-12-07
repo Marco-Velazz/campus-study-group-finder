@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}{{ group.group_name }}{% endblock %}
+{% macro token() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro session_fields(item) %}
+<label>Date <input type="date" name="meeting_date" value="{{ item.meeting_date if item else '' }}" required></label>
+<label>Start <input type="time" name="start_time" value="{{ item.start_input if item else '' }}" required></label>
+<label>End <input type="time" name="end_time" value="{{ item.end_input if item else '' }}" required></label>
+<label>Location <input name="location" maxlength="200" value="{{ (item.location or '') if item else '' }}"></label>
+{% endmacro %}
+{% block content %}
+<h1>{{ group.group_name }}</h1>
+<p>{{ group.description or '' }}</p><p>{{ group.topic or '' }}</p>
+<a href="{{ url_for('memberships.my_groups') }}">My groups</a>
+{% if group.creator_id == session.user_id %}
+<a href="{{ url_for('groups.edit_group', group_id=group.group_id) }}">Edit group</a>
+<a href="{{ url_for('memberships.join_requests') }}">Review join requests</a>
+{% endif %}
+<section><h2>Members ({{ members|length }}/{{ group.maximum_size }})</h2>
+<ul>{% for member in members %}<li>{{ member.name }}{% if member.user_id == group.creator_id %} — Creator{% endif %}</li>{% endfor %}</ul></section>
+<section><h2>Study sessions</h2><p>Meeting times are Eastern time (America/New_York).</p>
+{% for upcoming, heading in [(true,'Upcoming sessions'),(false,'Past or started sessions')] %}
+<h3>{{ heading }}</h3>
+{% for item in sessions if item.upcoming == upcoming %}
+<article class="card">
+<p>{{ item.meeting_date }} · {{ item.start_input }}–{{ item.end_input }} · {{ item.location or 'Location to be decided' }}</p>
+<form method="post" action="{{ url_for('collaboration.rsvp',group_id=group.group_id,session_id=item.session_id) }}">
+{{ token() }}<label>Your response <select name="attendance_status">
+{% for value in ['attending','maybe','not_attending','clear'] %}<option value="{{ value }}" {% if item.attendance_status == value or (not item.attendance_status and value == 'clear') %}selected{% endif %}>{{ value|replace('_',' ')|title }}</option>{% endfor %}
+</select></label><button class="button">Save response</button></form>
+<ul>{% for response in attendance if response.session_id == item.session_id %}<li>{{ response.name }} — {{ response.attendance_status|replace('_',' ') }}</li>{% else %}<li>No responses yet.</li>{% endfor %}</ul>
+{% if group.creator_id == session.user_id %}
+<details><summary>Edit session</summary><form class="form-stack" method="post" action="{{ url_for('collaboration.save_session',group_id=group.group_id,session_id=item.session_id) }}">{{ token() }}{{ session_fields(item) }}<button class="button">Save session</button></form></details>
+<form method="post" action="{{ url_for('collaboration.delete_session',group_id=group.group_id,session_id=item.session_id) }}" onsubmit="return confirm('Delete this session and its attendance responses?');">{{ token() }}<button class="button button-secondary">Delete session</button></form>
+{% endif %}</article>
+{% else %}<p>No sessions in this list.</p>{% endfor %}{% endfor %}
+{% if group.creator_id == session.user_id %}
+<h3>Add a session</h3><form class="card form-stack" method="post" action="{{ url_for('collaboration.save_session',group_id=group.group_id) }}">{{ token() }}{{ session_fields(none) }}<button class="button">Add session</button></form>
+{% endif %}</section>
+<section><h2>Messages</h2>
+{% for message in messages %}<article class="card"><p><strong>{{ message.name }}</strong> · {{ message.sent_at }} UTC</p><p style="white-space: pre-wrap; overflow-wrap: anywhere">{{ message.message_text }}</p></article>{% else %}<p>No messages yet.</p>{% endfor %}
+<form class="form-stack" method="post" action="{{ url_for('collaboration.add_message',group_id=group.group_id) }}">{{ token() }}<label>Message <textarea name="message_text" maxlength="5000" required></textarea></label><button class="button">Send message</button></form></section>
+<section><h2>Resources</h2>
+<ul>{% for resource in resources %}<li><a href="{{ resource.resource_url }}" rel="noopener noreferrer">{{ resource.resource_name }}</a> — {{ resource.name }}</li>{% else %}<li>No resources yet.</li>{% endfor %}</ul>
+<form class="form-stack" method="post" action="{{ url_for('collaboration.add_resource',group_id=group.group_id) }}">{{ token() }}<label>Name <input name="resource_name" maxlength="200" required></label><label>Link <input type="url" name="resource_url" maxlength="2048" required></label><button class="button">Share resource</button></form></section>
+{% endblock %}
