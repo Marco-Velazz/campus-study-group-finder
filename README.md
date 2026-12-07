@@ -8,8 +8,8 @@ data storage.
 
 ## Status
 
-Authentication, course enrollment, and membership pages are available. Group creation
-and collaboration pages are under development.
+Authentication, course enrollment, group discovery/management, and membership pages are
+available. Group collaboration pages are under development.
 
 ## Run locally
 
@@ -35,3 +35,10 @@ python app.py
 ```
 
 Open http://127.0.0.1:5002.
+
+## GCP deployment
+
+The app can be deployed from source to Cloud Run and connect to MySQL on Cloud SQL.
+See [GCP deployment steps](docs/GCP_DEPLOYMENT.md). Cloud SQL is a billed service;
+review the selected instance size and region before creating it. Never deploy `.env`
+or commit database credentials.

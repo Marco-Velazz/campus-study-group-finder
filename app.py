@@ -20,6 +20,8 @@ def create_app(test_config=None):
         SECRET_KEY=os.getenv("SECRET_KEY") or None,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=os.getenv("SESSION_COOKIE_SECURE", "false").lower()
+        in {"1", "true", "yes"},
     )
     if test_config:
         app.config.update(test_config)
@@ -30,6 +32,10 @@ def create_app(test_config=None):
     @app.get("/")
     def index():
         return render_template("index.html")
+
+    @app.get("/healthz")
+    def health_check():
+        return {"status": "ok"}, 200
 
     @app.errorhandler(404)
     def not_found(error):
@@ -43,4 +49,4 @@ def create_app(test_config=None):
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5002, debug=False)
+    app.run(host="0.0.0.0", port=int(os.getenv("PORT", "5002")), debug=False)
