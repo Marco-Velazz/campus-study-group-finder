@@ -65,6 +65,32 @@ def find_groups():
     topic = (request.args.get("topic") or "").strip()
     availability = request.args.get("availability", "all")
 
+    day = request.args.get('day', '')
+    time_from = request.args.get('time_from', '')
+    time_to = request.args.get('time_to', '')
+    location = request.args.get('location', '').strip()
+    if day and day not in tuple(str(i) for i in range(7)):
+        abort(400, 'Choose a valid weekday.')
+    try:
+        for value in (time_from, time_to):
+            if value:
+                datetime.strptime(value, '%H:%M')
+        if time_from and time_to and time_from > time_to:
+            raise ValueError()
+    except ValueError:
+        abort(400, 'Enter a valid time range.')
+    if len(location) > 200:
+        abort(400, 'Location is too long.')
+    schedule_conditions = []
+    schedule_params = []
+    for value, clause in ((day, 'WEEKDAY(candidate.meeting_date)=%s'),
+                          (time_from, 'candidate.start_time>=%s'),
+                          (time_to, 'candidate.start_time<=%s'),
+                          (location, 'candidate.location LIKE %s')):
+        if value:
+            schedule_conditions.append(clause)
+            schedule_params.append('%'+value+'%' if clause.endswith('LIKE %s') else value)
+
     connection = None
     cursor = None
     groups = []
@@ -104,6 +130,7 @@ def find_groups():
                 sg.description,
                 sg.topic,
                 sg.maximum_size,
+                S.meeting_date, S.start_time, S.end_time, S.location,
                 c.course_id,
                 c.department,
                 c.course_number,
@@ -120,14 +147,22 @@ def find_groups():
             JOIN Courses c ON c.course_id = sg.course_id
             JOIN Users u ON u.user_id = sg.creator_id
             LEFT JOIN Participates p ON p.group_id = sg.group_id
+            LEFT JOIN StudySessions S ON S.session_id = (
+                SELECT candidate.session_id FROM StudySessions candidate
+                WHERE candidate.group_id=sg.group_id
+                {schedule_filter}
+                ORDER BY candidate.meeting_date, candidate.start_time, candidate.session_id LIMIT 1
+            )
             WHERE 1 = 1
-        """
-        parameters = [authenticated_user_id(), authenticated_user_id()]
+        """.format(schedule_filter=(' AND ' + ' AND '.join(schedule_conditions)) if schedule_conditions else '')
+        parameters = [authenticated_user_id(), authenticated_user_id(), *schedule_params]
+        if schedule_conditions:
+            sql += " AND S.session_id IS NOT NULL"
 
         if course_id:
             sql += " AND c.course_id = %s"
             parameters.append(course_id)
-        elif department:
+        if department:
             sql += " AND c.department = %s"
             parameters.append(department)
 
@@ -139,7 +174,8 @@ def find_groups():
             GROUP BY
                 sg.group_id, sg.group_name, sg.description, sg.topic,
                 sg.maximum_size, c.course_id, c.department,
-                c.course_number, c.course_name, u.user_id, u.name
+                c.course_number, c.course_name, u.user_id, u.name,
+                S.meeting_date, S.start_time, S.end_time, S.location
         """
 
         if availability == "open":
@@ -172,6 +208,7 @@ def find_groups():
         selected_department=department,
         selected_topic=topic,
         selected_availability=availability,
+        selected_day=day, selected_time_from=time_from, selected_time_to=time_to, selected_location=location,
     )
 
 

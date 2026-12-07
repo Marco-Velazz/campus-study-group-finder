@@ -32,4 +32,8 @@
 {% for item in history %}<tr><td>{{ item.group_name }}</td><td>{{ item.status|title }}</td><td>{{ item.requested_at }}</td></tr>
 {% else %}<tr><td colspan="3">No requests yet.</td></tr>{% endfor %}
 </tbody></table></div></section>
+<section class="membership-section"><h2>Upcoming sessions</h2>
+<p>All meeting times are Eastern.</p>
+{% for item in upcoming %}<article class="card"><h3><a href="{{ url_for('collaboration.group_details',group_id=item.group_id) }}">{{ item.group_name }}</a></h3><p>{{ item.meeting_date }} · {{ item.start_time }}–{{ item.end_time }} · {{ item.location or 'Location to be decided' }}</p></article>{% else %}<p>No upcoming sessions.</p>{% endfor %}
+</section>
 {% endblock %}

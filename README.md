@@ -8,8 +8,7 @@ data storage.
 
 ## Status
 
-Authentication, course enrollment, group discovery/management, and membership pages are
-available. Group collaboration pages are under development.
+Accounts, course enrollment, group management, schedule filters, sessions, messages, resource sharing, and attendance responses are available.
 
 ## Run locally
 

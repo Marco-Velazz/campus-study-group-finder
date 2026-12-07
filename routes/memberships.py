@@ -88,7 +88,14 @@ def my_groups():
                        FROM JoinRequests J JOIN StudyGroups G ON G.group_id=J.group_id
                        WHERE J.user_id=%s ORDER BY J.requested_at DESC,J.request_id DESC""", (uid,))
         history = cursor.fetchall()
-    return render_template("my_groups.html", groups=groups, available=available, history=history)
+        cursor.execute("""SELECT S.*, G.group_name FROM StudySessions S
+                       JOIN StudyGroups G ON G.group_id=S.group_id
+                       JOIN Participates P ON P.group_id=S.group_id
+                       WHERE P.user_id=%s AND TIMESTAMP(S.meeting_date,S.start_time)>%s
+                       ORDER BY S.meeting_date,S.start_time,S.session_id""",
+                       (uid, datetime.now(ZoneInfo('America/New_York')).replace(tzinfo=None)))
+        upcoming = cursor.fetchall()
+    return render_template("my_groups.html", groups=groups, available=available, history=history, upcoming=upcoming)
 
 
 @memberships_bp.post("/groups/<int:group_id>/join")
