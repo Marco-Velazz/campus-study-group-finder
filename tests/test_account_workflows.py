@@ -25,7 +25,7 @@ class AccountWorkflowTests(MySQLSchemaCase):
         with patch('app.load_dotenv'):
             self.app=create_app({'TESTING':True,'SECRET_KEY':'test-only-secret'})
         self.client=self.app.test_client()
-        for target in ('routes.auth.get_connection','routes.memberships.get_connection'):
+        for target in ('routes.auth.get_connection','routes.memberships.get_connection','routes.groups.get_connection'):
             p=patch(target,side_effect=self.connect); p.start(); self.addCleanup(p.stop)
         self.sql("INSERT INTO Users(user_id,name,email,password) VALUES (1,'Creator','creator@example.invalid',%s),(2,'Member','member@example.invalid',%s)", (generate_password_hash('TestPass!123'),generate_password_hash('TestPass!123')))
         self.sql("INSERT INTO Courses VALUES (1,'TEST','100','Test course')")
@@ -136,3 +136,44 @@ class AccountWorkflowTests(MySQLSchemaCase):
                 self.assertEqual(self.sql('SELECT COUNT(*) FROM Participates WHERE user_id=2')[0][0],0)
                 remaining=self.sql('SELECT HOUR(S.start_time) FROM SessionAttendance A JOIN StudySessions S ON S.session_id=A.session_id')
                 self.assertEqual(remaining,[(11,)])
+
+    def test_group_management_and_capacity(self):
+        self.identity(1)
+        self.assertEqual(self.client.get('/groups/create').status_code, 200)
+        data=dict(course_id='1',group_name='New group',maximum_size='3',
+                  meeting_date='2027-01-02',start_time='14:00',end_time='15:00')
+        response=self.post('/groups/create',**data)
+        self.assertEqual(response.location,'/my-groups')
+        gid=self.sql("SELECT group_id FROM StudyGroups WHERE group_name='New group'")[0][0]
+        self.assertEqual(self.sql('SELECT user_id FROM Participates WHERE group_id=%s',(gid,)),[(1,)])
+        self.assertEqual(self.sql('SELECT COUNT(*) FROM StudySessions WHERE group_id=%s',(gid,))[0][0],1)
+        self.sql('INSERT INTO Participates VALUES (2,%s)',(gid,))
+        self.post(f'/groups/{gid}/edit',**{**data,'maximum_size':'1'})
+        self.assertEqual(self.sql('SELECT maximum_size FROM StudyGroups WHERE group_id=%s',(gid,))[0][0],3)
+        self.assertEqual(self.post(f'/groups/{gid}/edit',**{**data,'group_name':'Edited'}).location,'/my-groups')
+        self.assertEqual(self.sql('SELECT group_name FROM StudyGroups WHERE group_id=%s',(gid,))[0][0],'Edited')
+        self.identity(2)
+        self.assertEqual(self.client.get(f'/groups/{gid}/edit').status_code,403)
+        self.assertEqual(self.post(f'/groups/{gid}/edit',**data).status_code,403)
+        self.assertEqual(self.post(f'/groups/{gid}/delete').status_code,403)
+        self.identity(1)
+        self.assertEqual(self.post(f'/groups/{gid}/delete').location,'/groups')
+        for table in ('StudyGroups','StudySessions','Participates'):
+            self.assertEqual(self.sql(f'SELECT COUNT(*) FROM {table} WHERE group_id=%s',(gid,))[0][0],0)
+
+    def test_discovery_join_control_tracks_membership_and_requests(self):
+        self.assertIn(b'Log in to join',self.client.get('/groups').data)
+        self.identity(2)
+        page=self.client.get('/groups?department=TEST&availability=open')
+        self.assertEqual(page.status_code,200)
+        self.assertIn(b'action="/groups/1/join"',page.data)
+        self.post('/groups/1/join')
+        page=self.client.get('/groups')
+        self.assertIn(b'Pending request',page.data)
+        self.assertNotIn(b'action="/groups/1/join"',page.data)
+        self.identity(1)
+        self.assertIn(b'Already a member',self.client.get('/groups').data)
+        self.sql("UPDATE JoinRequests SET status='rejected'")
+        self.sql('UPDATE StudyGroups SET maximum_size=1')
+        self.identity(2)
+        self.assertIn(b'Group full',self.client.get('/groups').data)
